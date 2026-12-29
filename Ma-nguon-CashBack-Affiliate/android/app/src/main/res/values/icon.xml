@@ -1,0 +1,4 @@
+<resources>
+    <!-- The arrow of the icon artwork, so it reads as cut out of the bag. -->
+    <color name="icon_back">#017264</color>
+</resources>

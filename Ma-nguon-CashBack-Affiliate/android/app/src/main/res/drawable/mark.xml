@@ -1,0 +1,10 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <corners android:radius="20dp"/>
+            <solid android:color="@color/icon_back"/>
+        </shape>
+    </item>
+    <!-- The artwork leaves the margin an adaptive icon needs. Here it may fill the tile. -->
+    <item android:drawable="@drawable/icon_front" android:left="-16dp" android:top="-16dp" android:right="-16dp" android:bottom="-16dp"/>
+</layer-list>

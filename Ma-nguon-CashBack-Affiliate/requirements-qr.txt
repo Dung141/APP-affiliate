@@ -1,0 +1,3 @@
+# Optional, Telegram TEST QR only. No remote QR service.
+reportlab>=4.4.9,<5
+Pillow>=10.1,<14

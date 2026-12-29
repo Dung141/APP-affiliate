@@ -1,0 +1,76 @@
+plugins {
+    id 'com.android.application'
+    id 'com.google.gms.google-services' version '4.4.4'
+}
+
+android {
+    buildFeatures { buildConfig = true }
+    namespace 'vn.daicaky.hoanphi'
+    compileSdk 35
+    buildToolsVersion '36.0.0'
+
+    defaultConfig {
+        applicationId 'vn.daicaky.hoanphi'
+        minSdk 26
+        targetSdk 35
+        versionCode 72
+        versionName '0.50.5-thue-tam-tru'
+        buildConfigField 'String', 'USB_CERT', '""'
+        buildConfigField 'int', 'USB_PORT', '8443'
+        buildConfigField 'String', 'APP_HOST', '""'
+    }
+
+    buildTypes {
+        debug {
+            // Only embed the public, per-computer certificate in the debug variant.
+            def certificate = rootProject.file('../data/usb/usb-cert.pem')
+            if (certificate.isFile()) {
+                def pem = certificate.getText('US-ASCII')
+                if (!pem.trim().matches('(?s)-----BEGIN CERTIFICATE-----[a-zA-Z0-9+/=\\s]+-----END CERTIFICATE-----')) {
+                    throw new GradleException('Invalid USB public certificate')
+                }
+                buildConfigField 'String', 'USB_CERT', '"' + certificate.bytes.encodeBase64().toString() + '"'
+            }
+            // Name of this computer in the owner's private network, for use without a cable. Written by
+            // cashback.private_network setup. The account allowed to use it stays on the computer.
+            def network = rootProject.file('../data/usb/private-network.json')
+            if (network.isFile()) {
+                def host = new groovy.json.JsonSlurper().parse(network).host
+                if (!(host ==~ /[a-z0-9-]+(\.[a-z0-9-]+)*\.ts\.net/)) {
+                    throw new GradleException('Invalid private network file')
+                }
+                buildConfigField 'String', 'APP_HOST', '"' + host + '"'
+            }
+        }
+        // What the owner uses every day: same app and signature as debug, so either installs over the other,
+        // but without the test wallet, the sample screens or debugging.
+        daily {
+            initWith debug
+            debuggable false
+            matchingFallbacks = ['debug']
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // Share only presentation code and artwork with the offline app.
+    sourceSets.main {
+        res.srcDir '../app/src/main/res'
+        java.srcDir '../app/src/main/java'
+        java.exclude '**/DemoStore.java', '**/MainActivity.java'
+    }
+}
+
+dependencies {
+    implementation platform('com.google.firebase:firebase-bom:34.7.0')
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'androidx.credentials:credentials:1.3.0'
+    implementation 'androidx.credentials:credentials-play-services-auth:1.3.0'
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
+    testImplementation 'junit:junit:4.13.2'
+}
+
+apply from: 'check-config.gradle'

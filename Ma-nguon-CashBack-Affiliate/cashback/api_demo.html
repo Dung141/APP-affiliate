@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hoàn phí Đại Ca Kỳ · Kiểm tra API</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f1;color:#182a22;font:15px/1.5 "Segoe UI",Arial,sans-serif}
+header{background:#0c4337;color:white;padding:36px 0 78px}main,header>div{width:min(920px,94%);margin:auto}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,4vw,32px);letter-spacing:-.6px}h2{font-size:19px}
+header p{color:#d6ebe2;margin-top:7px}.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+small{color:#647469}main{margin-top:-52px;padding-bottom:40px}section,details{background:white;border-radius:20px;border:1px solid #dde7dd;padding:20px;margin-bottom:15px;box-shadow:0 3px 8px #17392307}
+button,select{font:inherit;cursor:pointer;border-radius:15px;padding:11px 15px;color:#0c4337;border:1px solid #dce5da;background:white;font-weight:600}
+button[aria-pressed=true],#more{background:#0c4337;color:white}.metrics{display:flex;flex-wrap:wrap;margin-top:16px;border-top:1px solid #e2e9de;padding-top:14px;gap:12px}
+.metrics div{flex:1;min-width:122px}.metrics b{display:block;font-size:23px;color:#087557}
+#items>div{padding:14px 0;border-bottom:1px solid #e9eee7}#items small{display:block;margin-top:3px}
+#items{margin:8px 0 16px}#error{padding:12px;background:#ffe1d7;color:#8a311c;border-radius:12px;margin-bottom:12px}
+summary{cursor:pointer;color:#0c4337;font-weight:650}pre{font:13px/1.6 Consolas,monospace;overflow:auto;max-height:400px;padding:14px;background:#f5f6f1;border-radius:12px}
+a{color:#0c4337}#status{font-size:13px;background:#ffffff22;padding:6px 12px;border-radius:24px}
+#tabs{display:flex;gap:6px}button:disabled{opacity:.5}
+</style>
+<header><div><div class="row"><h1>Hoàn phí Đại Ca Kỳ</h1><span id="status">Đang kết nối…</span></div>
+<p>Kiểm tra API · Dữ liệu mẫu, không kết nối Telegram hay Shopee.</p></div></header>
+<main>
+<div role="alert" id="error" hidden></div>
+<section><div class="row"><h2>Tổng quan tài khoản</h2>
+<select id="user" aria-label="Chọn tài khoản"><option value="__SAMPLE__">Hoàng Kỳ · Có đơn</option><option value="__EMPTY__">Người dùng mới · Chưa có đơn</option></select></div>
+<div class="metrics"><div><small>Hoàn dự kiến</small><b id="amount">—</b></div>
+<div><small>Đơn đã tính</small><b id="count">—</b></div><div><small>Chờ số liệu</small><b id="waiting">—</b></div>
+<div><small>Tỷ lệ link mới</small><b id="rate">—</b></div></div></section>
+<section><div class="row"><div id="tabs"><button id="orders" aria-pressed="true">Đơn hàng</button><button id="links" aria-pressed="false">Link đã tạo</button></div>
+<select id="group" aria-label="Lọc đơn hàng"><option value="all">Tất cả</option><option value="processing">Đang xử lý</option><option value="completed">Hoàn thành</option><option value="cancelled">Đã hủy</option></select></div>
+<div id="items" aria-live="polite"></div><div class="row"><button id="more" hidden>Xem thêm</button><button id="reload">Tải lại dữ liệu</button></div></section>
+<details><summary>Xem phản hồi JSON từ API</summary><pre id="json"></pre></details>
+<div class="row"><small>Tổng tính trên toàn tài khoản. Lọc danh sách không đổi tổng.</small><a href="/docs">Tài liệu API</a></div>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+let tab='orders',cursor=null,sequence=0,results={};
+const money=v=>v==null?'Chờ số liệu':v.toLocaleString('vi-VN')+' đ';
+function selectTab(name){
+  tab=name;
+  for(const t of ['orders','links'])el(t).setAttribute('aria-pressed',String(t===name));
+  el('group').hidden=name!=='orders';
+  refresh();
+}
+function row(item){
+  const div=document.createElement('div'),labels=document.createElement('div');
+  div.className='row';
+  const title=document.createElement('strong'),caption=document.createElement('small'),amount=document.createElement('b');
+  title.textContent=item.product_name||'Sản phẩm Shopee';
+  caption.textContent=tab==='orders'?'#'+item.checkout_id+' · '+item.purchase_label:'Link mẫu · '+item.share_bps/100+'% hoa hồng';
+  amount.textContent=item.purchase_status==='cancelled'?'Không tính hoàn':money(item.estimated_return_vnd);
+  labels.append(title,caption);div.append(labels,amount);el('items').append(div);
+}
+async function refresh(append=false){
+  const run=++sequence;
+  const token=el('user').value;
+  const params=new URLSearchParams({limit:'2'});
+  if(append&&cursor)params.set('cursor',cursor);
+  if(tab==='orders')params.set('group',el('group').value);
+  const list='/v1/'+tab+'?'+params;
+  const paths=append?[list]:['/health','/v1/me','/v1/balance',list];
+  el('error').hidden=true;el('more').hidden=true;
+  if(!append){
+    cursor=null;results={};el('items').replaceChildren();el('json').textContent='';
+    for(const key of ['amount','count','waiting','rate'])el(key).textContent='—';
+  }
+  try{
+    const replies=await Promise.all(paths.map(async path=>{
+      const r=await fetch(path,{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+      if(!r.ok)throw new Error('HTTP '+r.status+' · '+path);
+      return await r.json();
+    }));
+    if(run!==sequence)return;
+    paths.forEach((p,i)=>results[p]=replies[i]);
+    const data=results[list],b=results['/v1/balance'],rate=results['/v1/me'].new_link_share_bps;
+    el('status').textContent=results['/health'].mode+' · API hoạt động';
+    el('amount').textContent=b.counted_orders?money(b.estimated_return_vnd):'—';
+    el('count').textContent=b.counted_orders;el('waiting').textContent=b.waiting_orders;
+    el('rate').textContent=rate==null?'—':rate/100+'%';
+    data.items.forEach(row);
+    if(!el('items').children.length)el('items').textContent=tab==='orders'?'Chưa có đơn trong mục này.':'Chưa có link nào.';
+    cursor=data.next_cursor;el('more').hidden=cursor===null;
+    el('json').textContent=JSON.stringify(results,null,2);
+  }catch(error){
+    if(run!==sequence)return;
+    el('error').textContent='Không lấy được dữ liệu. '+error.message;
+    el('error').hidden=false;el('status').textContent='Lỗi kết nối';
+  }
+}
+el('user').onchange=()=>{el('group').value='all';refresh()};
+el('orders').onclick=()=>selectTab('orders');el('links').onclick=()=>selectTab('links');
+el('group').onchange=el('reload').onclick=()=>refresh();
+el('more').onclick=()=>refresh(true);refresh();
+</script>
+</html>

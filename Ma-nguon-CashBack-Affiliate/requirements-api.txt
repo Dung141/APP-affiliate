@@ -1,0 +1,6 @@
+# Android API and USB pairing. Optional Telegram TEST QR uses requirements-qr.txt.
+fastapi>=0.115.12,<1
+uvicorn>=0.34.2,<1
+httpx[socks]>=0.28.1,<1
+cryptography>=45,<52
+Pillow>=12.2,<14

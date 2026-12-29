@@ -1,0 +1,12 @@
+<resources>
+    <style name="GuideTheme" parent="AppTheme">
+        <item name="android:windowBackground">#F7F6F1</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">#F7F6F1</item>
+        <item name="android:navigationBarColor">#F7F6F1</item>
+    </style>
+    <style name="DarkGuideTheme" parent="DarkAppTheme">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#101714</item>
+    </style>
+</resources>

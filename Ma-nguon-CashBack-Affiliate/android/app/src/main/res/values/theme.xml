@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">CashBack Affiliate · Demo</string>
+    <!-- Items for every version. values-v27 and values-v29 add the newer ones to AppTheme and DarkAppTheme. -->
+    <style name="BaseAppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">#F5F6F1</item>
+        <item name="android:colorAccent">#087557</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">#09C25E</item>
+        <item name="android:navigationBarColor">#F5F6F1</item>
+    </style>
+    <style name="BaseDarkAppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">#101714</item>
+        <item name="android:colorAccent">#6FDFB7</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">#09C25E</item>
+        <item name="android:navigationBarColor">#101714</item>
+    </style>
+    <style name="AppTheme" parent="BaseAppTheme" />
+    <style name="DarkAppTheme" parent="BaseDarkAppTheme" />
+</resources>

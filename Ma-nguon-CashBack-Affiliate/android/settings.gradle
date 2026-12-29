@@ -1,0 +1,14 @@
+pluginManagement {
+    repositories { google(); mavenCentral(); gradlePluginPortal() }
+}
+dependencyResolutionManagement {
+    repositories { google(); mavenCentral() }
+}
+rootProject.name = "HoanPhi"
+include ':app'
+
+// Keep the offline demo buildable before Firebase has been configured.
+if (file('firebaseApp/google-services.json').isFile() ||
+        providers.gradleProperty('withFirebase').getOrElse('false').toBoolean()) {
+    include ':firebaseApp'
+}

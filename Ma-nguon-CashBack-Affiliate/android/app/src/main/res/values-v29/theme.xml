@@ -1,0 +1,11 @@
+<resources>
+    <!-- Replaces the values-v27 styles, so their item is repeated here. -->
+    <style name="AppTheme" parent="BaseAppTheme">
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+    <style name="DarkAppTheme" parent="BaseDarkAppTheme">
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

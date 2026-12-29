@@ -1,0 +1,6 @@
+<resources>
+    <style name="OrderSheetMotion">
+        <item name="android:windowEnterAnimation">@anim/order_enter</item>
+        <item name="android:windowExitAnimation">@anim/order_exit</item>
+    </style>
+</resources>

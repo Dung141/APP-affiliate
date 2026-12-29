@@ -1,0 +1,25 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginBottom="13dp" android:orientation="vertical">
+    <TextView android:id="@+id/label" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textSize="14sp"
+        android:fontFamily="sans-serif-medium" android:textColor="#43514A"
+        android:layout_marginBottom="7dp"/>
+    <LinearLayout android:id="@+id/control" android:orientation="horizontal"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+        <EditText android:id="@+id/value" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:minHeight="52dp"
+            android:background="@null" android:paddingHorizontal="13dp"
+            android:textSize="15sp" android:textColor="#172F28" android:textColorHint="#66746E"
+            android:singleLine="true" android:importantForAutofill="no"
+            android:saveEnabled="false" android:maxLength="100"/>
+        <ImageButton android:id="@+id/reveal" android:layout_width="48dp" android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:visibility="gone"/>
+    </LinearLayout>
+    <TextView android:id="@+id/problem" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textSize="14sp"
+        android:layout_marginTop="6dp" android:accessibilityLiveRegion="polite"
+        android:visibility="gone"/>
+</LinearLayout>

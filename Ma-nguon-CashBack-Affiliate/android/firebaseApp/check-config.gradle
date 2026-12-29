@@ -1,0 +1,30 @@
+import groovy.json.JsonSlurper
+
+// Report configuration problems without printing identifiers or file contents.
+def configFile = layout.projectDirectory.file('google-services.json')
+def checkFirebase = tasks.register('checkFirebaseSetup') {
+    inputs.file(configFile).optional()
+    doLast {
+        def config
+        try {
+            config = new JsonSlurper().parse(configFile.asFile)
+        } catch (Exception ignored) {
+            throw new GradleException("Cần tệp google-services.json cho Android. Xem README.md.")
+        }
+        def app = config.client?.find {
+            it.client_info?.android_client_info?.package_name == 'vn.daicaky.hoanphi'
+        }
+        if (!app || !app.client_info?.mobilesdk_app_id || !app.api_key?.any { it.current_key }) {
+            throw new GradleException("Tải tệp cấu hình Android cho vn.daicaky.hoanphi trong Firebase.")
+        }
+        if (!app.oauth_client?.any { it.client_type == 3 && it.client_id }) {
+            throw new GradleException("Thiếu Web client ID. Bật Google trong Authentication rồi tải lại google-services.json.")
+        }
+        if (!app.oauth_client?.any { it.client_type == 1 && it.android_info?.package_name == 'vn.daicaky.hoanphi' && it.android_info?.certificate_hash }) {
+            throw new GradleException("Thêm SHA-1 cho vn.daicaky.hoanphi rồi tải lại google-services.json.")
+        }
+    }
+}
+tasks.matching { it.name.startsWith('process') && it.name.endsWith('GoogleServices') }.configureEach {
+    dependsOn(checkFirebase)
+}
